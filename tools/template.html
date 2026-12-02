@@ -206,7 +206,7 @@ Okres danych Sublime: <input type="date" id="subFrom"> – <input type="date" id
 <details><summary>Definicje i założenia</summary>
 <ul>
 <li><b>GMV</b> – cena produktu zapłacona przez klienta (po promocji i kodzie rabatowym), bez dostawy.</li>
-<li><b>Gain</b> – „Total gain” z CMS (prowizja minus rabat z kodu). <b>Gain rate</b> = gain ÷ GMV.</li>
+<li><b>Gain</b> – „Total gain” z CMS (prowizja minus rabat z kodu). Wyjątek: Artera – stały koszt zakupu 60% ceny regularnej, więc gain = cena sprzedaży − 60% ceny regularnej (marże Artery w CMS były w części akcji ustawione błędnie; koszt wysyłki nie jest odjęty). <b>Gain rate</b> = gain ÷ GMV.</li>
 <li><b>Rabat od ceny regularnej</b> = 1 − GMV ÷ suma aktualnych cen regularnych.</li>
 <li><b>Transakcja</b> = jedna sztuka (wiersz eksportu); zamówienie może mieć kilka.</li>
 <li><b>Próbniki / wzorniki tkanin</b> (np. „Wzornik tkanin Togo”) to mikrokonwersje – nie wliczają się do GMV, transakcji ani grup.</li>
@@ -227,6 +227,8 @@ const EMBED = /*__DATA__*/null;
 const VAT = 1.23;
 // Próbniki / wzorniki tkanin = mikrokonwersje, nie liczymy ich do sprzedaży.
 const SAMPLE_RE = /wzornik|próbnik|probnik/i;
+// Dostawcy o stałej cenie zakupu (udział w cenie regularnej): gain = cena sprzedaży − koszt zakupu (bez kosztu wysyłki).
+const FIXED_COST = {'Artera': 0.60};
 const CFG = {TARGET_GMV: 550000, TARGET_GR: 20, START: '2026-11-17', DAYS: 15, URO_END: '2026-11-23', END: '2026-12-01'};
 const NF0 = new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 0});
 const NF1 = new Intl.NumberFormat('pl-PL', {minimumFractionDigits: 1, maximumFractionDigits: 1});
@@ -281,7 +283,7 @@ function normTx(rows) {
       product: (r['Product name'] || '').trim(), vendor: (r['Vendor name'] || '').trim(), day, time: (r['Order paid date'] || '').trim().slice(11, 16), period: p || 'Poza okresem',
       sample: SAMPLE_RE.test(r['Product name'] || ''),
       counted: !/CANCEL|RETURN|REFUND|REJECT/i.test(status) && !returned && !!p && !SAMPLE_RE.test(r['Product name'] || ''), status,
-      gmv: r2(price), regular_price: r2(reg > 0 ? reg : price), gain: r2(num(r['Total gain'])),
+      gmv: r2(price), regular_price: r2(reg > 0 ? reg : price), gain: r2(FIXED_COST[(r['Vendor name'] || '').trim()] != null ? price - FIXED_COST[(r['Vendor name'] || '').trim()] * (reg > 0 ? reg : price) : num(r['Total gain'])),
       category: stripCat(r['Product category level 1']), category2: stripCat(r['Product category level 2']).replace(/^Brak$/, '(bez podkategorii)'),
       category3: stripCat(r['Product category level 3']).replace(/^Brak$/, '(bez podkategorii)'), returning: returning(r), classification: (r['Product classification'] || '').trim()};
   });

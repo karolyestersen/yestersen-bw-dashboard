@@ -19,6 +19,8 @@ CODE = open(os.path.abspath(__file__), encoding="utf-8").read()
 PERIODS = [("Urodziny", "2026-11-17", "2026-11-23"), ("Black Week", "2026-11-24", "2026-12-01")]
 EXCLUDED_STATUS = re.compile(r"CANCEL|RETURN|REFUND|REJECT", re.I)
 SAMPLE_RE = re.compile(r"wzornik|próbnik|probnik", re.I)  # mikrokonwersje
+# Dostawcy o stałej cenie zakupu (udział w cenie regularnej) - gain liczony z kosztu, nie z marż w CMS.
+FIXED_COST = {"Artera": 0.60}
 
 
 def num(s):
@@ -86,7 +88,7 @@ with open(tx_path, encoding="utf-8-sig", newline="") as f:
             "gmv": round(price, 2),
             "regular_price": round(regular if regular > 0 else price, 2),
             "code_discount": round(num(r["Product discount"]), 2),
-            "gain": round(num(r["Total gain"]), 2),
+            "gain": round(price - FIXED_COST[r["Vendor name"].strip()] * (regular if regular > 0 else price), 2) if r["Vendor name"].strip() in FIXED_COST else round(num(r["Total gain"]), 2),
             "delivery": round(num(r["Delivery price"]), 2),
             "classification": (r.get("Product classification") or "").strip(),
             "category": re.sub(r"\s*\[\d+\]\s*$", "", (r.get("Product category level 1") or "").split("|")[0].strip()) or "Brak",
