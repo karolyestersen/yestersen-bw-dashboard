@@ -300,10 +300,10 @@ function normGroups(rows) {
   });
   return out;
 }
-const CAMPAIGN_GROUP = [[/design na st/i, 'Design na stół'], [/holiday|winter|xmas/i, 'Holiday Sale ogólna'], [/lampy.designerskie/i, 'Lampy designerskie'], [/bauhaus/i, 'Meble Bauhaus'], [/togo/i, 'Togo'], [/dywany/i, 'Dywany'],
+const CAMPAIGN_GROUP = [[/design.?(na.?)?st[oó]/i, 'Design na stół'], [/prezent/i, 'Prezenty'], [/holiday|winter|xmas/i, 'Holiday Sale ogólna'], [/lampy.designerskie/i, 'Lampy designerskie'], [/bauhaus|wassily/i, 'Meble Bauhaus'], [/togo/i, 'Togo'], [/dywany/i, 'Dywany'],
   [/bolia/i, 'Bolia Lampy'], [/artera/i, 'Artera'], [/zieta/i, 'Zieta'], [/plakaty/i, 'Plakaty'], [/black week og/i, 'BW ogolna'],
   [/prezenty/i, 'Prezenty'], [/krzes/i, 'Krzesła i fotele'], [/przechowywanie/i, 'Przechowywanie'], [/sto[lł]y/i, 'Stoły']];
-const channel = n => n.startsWith('[PMAX]') ? 'Google PMax' : n.startsWith('PLA') ? 'Google Shopping' : n.startsWith('SW') ? 'Google Search' : /^\d{6}_/.test(n) ? 'Meta' : 'Inne';
+const channel = n => n.startsWith('[PMAX]') ? 'Google PMax' : n.startsWith('PLA') ? 'Google Shopping' : n.startsWith('SW') ? 'Google Search' : /^\d{6}[_-]/.test(n) ? 'Meta' : 'Inne';
 function normAds(rows) {
   return objs(rows).filter(r => (r['Campaign Name'] || '').trim()).map(r => {
     const name = r['Campaign Name'].trim();

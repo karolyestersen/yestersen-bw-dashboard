@@ -125,10 +125,11 @@ for r in rows:
 # ---------- Sublime ----------
 # kampania -> grupa produktów (arkusz Ads IDs). Brak dopasowania = kampania ogólna / always-on.
 CAMPAIGN_GROUP = [
-    (r"design na st", "Design na stół"),
+    (r"design.?(na.?)?st[oó]", "Design na stół"),
+    (r"prezent", "Prezenty"),
     (r"holiday|winter|xmas", "Holiday Sale ogólna"),
     (r"lampy.designerskie", "Lampy designerskie"),
-    (r"bauhaus", "Meble Bauhaus"),
+    (r"bauhaus|wassily", "Meble Bauhaus"),
     (r"togo", "Togo"),
     (r"dywany", "Dywany"),
     (r"bolia", "Bolia Lampy"),
@@ -150,7 +151,7 @@ def channel(name):
         return "Google Shopping"
     if name.startswith("SW"):
         return "Google Search"
-    if re.match(r"^\d{6}_", name):
+    if re.match(r"^\d{6}[_-]", name):
         return "Meta"
     return "Inne"
 
