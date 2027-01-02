@@ -20,7 +20,7 @@ PERIODS = [("Grudzień", "2026-12-24", "2026-12-31"), ("Styczeń", "2027-01-01",
 EXCLUDED_STATUS = re.compile(r"CANCEL|RETURN|REFUND|REJECT", re.I)
 SAMPLE_RE = re.compile(r"wzornik|próbnik|probnik", re.I)  # mikrokonwersje
 # Dostawcy o stałej cenie zakupu (udział w cenie regularnej) - gain liczony z kosztu, nie z marż w CMS.
-FIXED_COST = {"Artera": 0.60}
+FIXED_COST = {"Artera": 0.65}
 
 
 def num(s):
